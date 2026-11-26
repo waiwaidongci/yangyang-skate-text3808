@@ -17,4 +17,7 @@ class RunInfo(BaseModel):
     created_at: str
     status: RunStatus
     settings: dict
+    model_version_id: str | None = None
+    training_shift_ids: list[str] | None = None
+    training_shifts: list[str] | None = None
     decision: str | None

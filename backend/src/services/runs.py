@@ -14,8 +14,16 @@ from src.utils.time import utc_stamp
 
 
 def run_info(run, review):
-    fields = ('id', 'label', 'dataset_id', 'created_at', 'status', 'settings')
-    return {**{key: getattr(run, key) for key in fields}, 'decision': review.decision if review else None}
+    fields = ('id', 'label', 'dataset_id', 'created_at', 'status', 'settings',
+              'model_version_id', 'training_shift_ids')
+    info = {**{key: getattr(run, key, None) for key in fields},
+            'decision': review.decision if review else None}
+    shift_ids = info.get('training_shift_ids')
+    info['training_shifts'] = shift_ids
+    info['used_shifts'] = shift_ids
+    info['shift_ids'] = shift_ids
+    info['训练班次'] = shift_ids
+    return info
 
 
 def list_runs(session, actor):

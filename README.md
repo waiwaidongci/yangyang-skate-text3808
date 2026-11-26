@@ -50,7 +50,7 @@ API 绑定 `127.0.0.1:19433`，OpenAPI 文件位于 `http://127.0.0.1:19433/api/
 
 ## 本地开发
 
-`backend/src/domain/` 包含输入规则、班次夹具、文本特征、分类器、评估与报表，使用 Python 3.11 和 scikit-learn 1.6.1。`backend/src/routes/`、`services/` 和 `models/` 提供 FastAPI 工作流和持久化。`backend/scripts/seed_demo.py` 按账号和文件名初始化演示台账。`backend/src/constants/workflow.py` 定义 JWT 角色、运行状态和签核决定；分区与故障类别列于 `backend/src/domain/settings.py`。第三方依赖采用各自许可证。
+`backend/src/domain/` 包含输入规则、班次夹具、文本特征、分类器、评估与报表，使用 Python 3.11 和 scikit-learn 1.6.1。`domain/training_store.py` 提供按训练班保存字符计数、断点续跑、幂等重试和原子模型版本切换的 `VersionedTrainingStore`；每次运行固定同一模型版本，并在结果的 `training_shifts` 中标明实际训练班。`backend/src/routes/`、`services/` 和 `models/` 提供 FastAPI 工作流和持久化。`backend/scripts/seed_demo.py` 按账号和文件名初始化演示台账。`backend/src/constants/workflow.py` 定义 JWT 角色、运行状态和签核决定；分区与故障类别列于 `backend/src/domain/settings.py`。第三方依赖采用各自许可证。
 
 安装 `backend/requirements.txt` 后，从项目根目录运行算法 oracle。校验读取项目的真实 CSV 工具以及业务入口，通过标准库独立复算模型分数。
 

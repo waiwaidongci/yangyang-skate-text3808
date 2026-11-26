@@ -70,3 +70,55 @@ def normalize_rows(rows: list[dict]) -> list[dict]:
     if row_counts["holdout"] < 2:
         raise ValueError("留出评估至少需要 2 条来自独立班次的已确认工单。")
     return normalized
+
+
+class PartitionResult(tuple):
+    """Tuple-like ``(train, holdout, pending)`` result with named access."""
+
+    @property
+    def train(self):
+        return self[0]
+
+    @property
+    def holdout(self):
+        return self[1]
+
+    @property
+    def pending(self):
+        return self[2]
+
+    def as_dict(self) -> dict[str, list[dict]]:
+        return {"train": self[0], "holdout": self[1], "pending": self[2]}
+
+    def get(self, key, default=None):
+        if isinstance(key, str):
+            return self.as_dict().get(key, default)
+        try:
+            return self[key]
+        except IndexError:
+            return default
+
+    def keys(self):
+        return self.as_dict().keys()
+
+    def values(self):
+        return self.as_dict().values()
+
+    def items(self):
+        return self.as_dict().items()
+
+    def __getitem__(self, key):
+        if isinstance(key, str):
+            return self.as_dict()[key]
+        return super().__getitem__(key)
+
+
+def partition(rows: list[dict], *, sort_by_id: bool = True) -> PartitionResult:
+    """Split normalized rows into ``(train, holdout, pending)`` cohorts."""
+    normalized = normalize_rows(rows)
+    if sort_by_id:
+        normalized = sorted(normalized, key=lambda row: row["id"])
+    cohorts = {"train": [], "holdout": [], "pending": []}
+    for row in normalized:
+        cohorts[row["split"]].append(row)
+    return PartitionResult((cohorts["train"], cohorts["holdout"], cohorts["pending"]))
